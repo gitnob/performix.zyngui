@@ -1,19 +1,29 @@
 <h1>Perfomix widget</h1>
 
-<p>A half-height status panel for Perfomix. It shows the two things you most want to see while performing — the current tempo and how far along the build-up is — without hiding the other control pages (they stay listed above it).</p>
+<p>A full-height control surface for Perfomix covering every parameter, rendered in its own pane of the chain control view. The tabs along the top switch between function groups; the rest of the pane shows that group's controls as sliders and switches, so you can work the whole plugin without hunting through separate control pages.</p>
 
-<h2>What it shows</h2>
+<h2>The tabs</h2>
 <ul>
-  <li><b>Top row — Tempo.</b> The big number is the current BPM. To its right, the sync mode:
-      green <b>HOST</b> means Perfomix is following the host (session) BPM; amber <b>MANUAL</b> means it is using the manual BPM instead.</li>
-  <li><b>Bottom row — Build-up.</b> The bar fills left to right as the current build-up progresses (0 → 1). To its right is the name of the active build-up style (<i>up+hold</i>, <i>up repeat</i>, <i>updown</i>, <i>up+off</i>, or <i>manual</i>).</li>
+  <li><b>Main</b> &mdash; cross trigger, host/custom BPM and switch, looper (on/off, measures, note value, beat triplet) and the build-up settings (style, length, amplitude).</li>
+  <li><b>Noise</b>, <b>Wavefold</b>, <b>Distort</b>, <b>FreqShift</b> &mdash; the four core effect sections.</li>
+  <li><b>Stutter</b> &mdash; stereo stutter, stereo switch and stutter together.</li>
+  <li><b>Low Pass</b>, <b>High Pass</b>, <b>Band Pass</b>, <b>Notch</b> &mdash; the four filter sections (amount, frequency range, Q).</li>
+  <li><b>Flanger</b>, <b>Phaser</b>, <b>Delay</b>, <b>Reverb</b> &mdash; modulation and time effects.</li>
 </ul>
 
-<h2>How to change things</h2>
-<p>This widget only <em>shows</em> state — it does not take input. Change values the usual way: with the four controller knobs and the control pages (use select mode to browse them). The BPM, sync mode and style all update live as you turn the knobs.</p>
-
-<h2>Tips</h2>
+<h2>Using the controls</h2>
 <ul>
-  <li>Use it while playing to keep an eye on tempo sync and build-up position without switching away from your patch.</li>
-  <li>The meter is most useful when a build-up style other than <i>manual</i> is selected: it shows the automatic progress toward the drop.</li>
+  <li><b>Sliders.</b> Drag left/right to set a value. The number on the right updates as you move it.</li>
+  <li><b>Double-tap a slider</b> to reset it back to its factory default.</li>
+  <li><b>Switches.</b> Tap to toggle a parameter on or off (e.g. looper on/off, FX on/off).</li>
+  <li><b>Build-up style.</b> On the Main tab the Style control is five segments &mdash; <i>up+hold</i>, <i>up repeat</i>, <i>updown</i>, <i>up+off</i>, <i>manual</i>. Tap one to select it.</li>
 </ul>
+
+<h2>Crossfader (right edge)</h2>
+<p>The vertical bar on the right is the Cross Fader (the &ldquo;Mixer&rdquo;). Drag it up and down to blend, or double-tap to reset it. Its current value is shown at the top of the strip.</p>
+
+<h2>Build-up meter (bottom-left)</h2>
+<p>The small vertical meter in the bottom-left corner shows how far along the current build-up you are &mdash; it fills from the bottom as the position goes 0 &rarr; 1. This is read-only: to change where a build-up starts or ends, use the Style / Length / Amplitude controls on the Main tab. The very small text next to the meter names the active style; tap it to jump straight to that control.</p>
+
+<h2>Knobs</h2>
+<p>Tapping any control rebinds the four hardware controller knobs to it, so you can fine-tune with the physical controls. A bold <b>Up</b>/<b>Down</b> push moves between tabs; a short press browses within the current group.</p>
