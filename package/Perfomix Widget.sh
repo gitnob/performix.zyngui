@@ -14,7 +14,7 @@ source $ZYNTHIAN_DIR/zynthian-packages/zynpackage_lib.sh
 PACKAGE_TYPE="lv2_widget"
 GITHUB="gitnob/performix.zyngui"
 # Release tag (vX.Y.Z), or empty: no release yet, install the last commit of the default branch
-VERSION=""
+VERSION="v1.0.0"
 BUNDLE="performix.zyngui.lv2"
 
 zynpackage_main "$@"
