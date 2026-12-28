@@ -1,0 +1,1744 @@
+{
+ "uri": "lv2://nobisoft.de/Perfomix",
+ "name": "Perfomix",
+ "class": "Modulator Plugin",
+ "bundle": "file:///zynthian/zynthian-plugins/lv2/Perfomix.lv2/",
+ "ports": [
+  {
+   "index": 0,
+   "symbol": "lv2_audio_in_1",
+   "name": "Audio Input 1",
+   "direction": "in",
+   "type": "audio"
+  },
+  {
+   "index": 1,
+   "symbol": "lv2_audio_in_2",
+   "name": "Audio Input 2",
+   "direction": "in",
+   "type": "audio"
+  },
+  {
+   "index": 2,
+   "symbol": "lv2_audio_out_1",
+   "name": "Audio Output 1",
+   "direction": "out",
+   "type": "audio"
+  },
+  {
+   "index": 3,
+   "symbol": "lv2_audio_out_2",
+   "name": "Audio Output 2",
+   "direction": "out",
+   "type": "audio"
+  },
+  {
+   "index": 4,
+   "symbol": "lv2_events_in",
+   "name": "Events Input",
+   "direction": "in",
+   "type": "atom"
+  },
+  {
+   "index": 5,
+   "symbol": "_00_cross_fader",
+   "name": "Crossfader",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Mixer"
+  },
+  {
+   "index": 6,
+   "symbol": "_01_cross_trigger",
+   "name": "Crossfade Trig",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "Mixer"
+  },
+  {
+   "index": 7,
+   "symbol": "_02_bpm_host",
+   "name": "Auto Host BPM",
+   "direction": "in",
+   "type": "control",
+   "min": 120.0,
+   "max": 120.0,
+   "default": 120.0,
+   "properties": [],
+   "unit": "bpm",
+   "designation": "http://lv2plug.in/ns/ext/time#beatsPerMinute",
+   "group": "Tempo"
+  },
+  {
+   "index": 8,
+   "symbol": "_03_bpm_custom",
+   "name": "Manual BPM",
+   "direction": "in",
+   "type": "control",
+   "min": 40.0,
+   "max": 480.0,
+   "default": 130.0,
+   "properties": [],
+   "group": "Tempo"
+  },
+  {
+   "index": 9,
+   "symbol": "_04_bpm_host_switch",
+   "name": "Sync Host BPM",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "Tempo"
+  },
+  {
+   "index": 10,
+   "symbol": "_10_looper_onoff",
+   "name": "On Off",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "Looper"
+  },
+  {
+   "index": 11,
+   "symbol": "_11_looper_measure_counter",
+   "name": "Measure Counter",
+   "direction": "in",
+   "type": "control",
+   "min": 1.0,
+   "max": 16.0,
+   "default": 1.0,
+   "properties": [
+    "integer"
+   ],
+   "group": "Looper"
+  },
+  {
+   "index": 12,
+   "symbol": "_12_looper_note_measure",
+   "name": "Note Measure",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 5.0,
+   "default": 4.0,
+   "properties": [
+    "integer",
+    "enumeration"
+   ],
+   "scale_points": [
+    [
+     0.0,
+     "1/64"
+    ],
+    [
+     1.0,
+     "1/32"
+    ],
+    [
+     2.0,
+     "1/16"
+    ],
+    [
+     3.0,
+     "1/8"
+    ],
+    [
+     4.0,
+     "1/4"
+    ],
+    [
+     5.0,
+     "1/2"
+    ]
+   ],
+   "group": "Looper"
+  },
+  {
+   "index": 13,
+   "symbol": "_13_looper_beat_triplet",
+   "name": "Triplet division",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "Looper"
+  },
+  {
+   "index": 14,
+   "symbol": "_20_buildup_style",
+   "name": "Style",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 4.0,
+   "default": 1.0,
+   "properties": [
+    "integer",
+    "enumeration"
+   ],
+   "scale_points": [
+    [
+     0.0,
+     "up+hold"
+    ],
+    [
+     1.0,
+     "up repeat"
+    ],
+    [
+     2.0,
+     "updown"
+    ],
+    [
+     3.0,
+     "up+off"
+    ],
+    [
+     4.0,
+     "manual"
+    ]
+   ],
+   "group": "Build-up"
+  },
+  {
+   "index": 15,
+   "symbol": "_21_buildup_length",
+   "name": "1/4 note length",
+   "direction": "in",
+   "type": "control",
+   "min": 1.0,
+   "max": 64.0,
+   "default": 16.0,
+   "properties": [
+    "integer"
+   ],
+   "group": "Build-up"
+  },
+  {
+   "index": 16,
+   "symbol": "_23_buildup_amplitude",
+   "name": "Manual FX",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Mixer"
+  },
+  {
+   "index": 17,
+   "symbol": "_40_p_noise_amount",
+   "name": "Volume",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Pink Noise"
+  },
+  {
+   "index": 18,
+   "symbol": "_41_p_noise_minimum",
+   "name": "Freq Min",
+   "direction": "in",
+   "type": "control",
+   "min": 20.0,
+   "max": 10000.0,
+   "default": 30.0,
+   "properties": [],
+   "group": "Pink Noise"
+  },
+  {
+   "index": 19,
+   "symbol": "_42_p_noise_maximum",
+   "name": "Freq Max",
+   "direction": "in",
+   "type": "control",
+   "min": 30.0,
+   "max": 10000.0,
+   "default": 300.0,
+   "properties": [],
+   "group": "Pink Noise"
+  },
+  {
+   "index": 20,
+   "symbol": "_43_p_noise_raise_exponent",
+   "name": "Freq Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Pink Noise"
+  },
+  {
+   "index": 21,
+   "symbol": "_44_p_noise_max_freq_mod",
+   "name": "Freq Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Pink Noise"
+  },
+  {
+   "index": 22,
+   "symbol": "_45_p_noise_q",
+   "name": "Filter Q",
+   "direction": "in",
+   "type": "control",
+   "min": 0.5,
+   "max": 4.0,
+   "default": 3.0,
+   "properties": [],
+   "group": "Pink Noise"
+  },
+  {
+   "index": 23,
+   "symbol": "_46_p_noise_FX_onoff",
+   "name": "to FX chain",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "Pink Noise"
+  },
+  {
+   "index": 24,
+   "symbol": "_50_wavefold_amount",
+   "name": "Dry/Wet",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Wavefolder"
+  },
+  {
+   "index": 25,
+   "symbol": "_51_wavefold_folding_drive",
+   "name": "Drive",
+   "direction": "in",
+   "type": "control",
+   "min": 1.0,
+   "max": 20.0,
+   "default": 1.0,
+   "properties": [],
+   "group": "Wavefolder"
+  },
+  {
+   "index": 26,
+   "symbol": "_52_wavefold_folding_minimum",
+   "name": "Folding Min",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Wavefolder"
+  },
+  {
+   "index": 27,
+   "symbol": "_53_wavefold_folding_maximum",
+   "name": "Folding Max",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 100.0,
+   "properties": [],
+   "group": "Wavefolder"
+  },
+  {
+   "index": 28,
+   "symbol": "_54_wavefold_folding_exponent",
+   "name": "Folding Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Wavefolder"
+  },
+  {
+   "index": 29,
+   "symbol": "_55_wavefold_folding_mod",
+   "name": "Folding Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Wavefolder"
+  },
+  {
+   "index": 30,
+   "symbol": "_60_distort_amount",
+   "name": "Wet/Dry",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Distortion"
+  },
+  {
+   "index": 31,
+   "symbol": "_61_distort_knee_minimum",
+   "name": "Knee Min",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 300.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Distortion"
+  },
+  {
+   "index": 32,
+   "symbol": "_62_distort_knee_maximum",
+   "name": "Knee Max",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 300.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Distortion"
+  },
+  {
+   "index": 33,
+   "symbol": "_63_distort_knee_exponent",
+   "name": "Knee Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Distortion"
+  },
+  {
+   "index": 34,
+   "symbol": "_64_distort_knee_mod",
+   "name": "Knee Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Distortion"
+  },
+  {
+   "index": 35,
+   "symbol": "_65_distort_bias_minimum",
+   "name": "Bias Min",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 0.10000000149011612,
+   "default": 0.0,
+   "properties": [],
+   "group": "Distortion"
+  },
+  {
+   "index": 36,
+   "symbol": "_66_distort_bias_maximum",
+   "name": "Bias Max",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 0.10000000149011612,
+   "default": 0.10000000149011612,
+   "properties": [],
+   "group": "Distortion"
+  },
+  {
+   "index": 37,
+   "symbol": "_67_distort_bias_exponent",
+   "name": "Bias Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Distortion"
+  },
+  {
+   "index": 38,
+   "symbol": "_68_distort_bias_mod",
+   "name": "Bias Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Distortion"
+  },
+  {
+   "index": 39,
+   "symbol": "_70_freqshift_amount",
+   "name": "Wet/Dry",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "FreqShift"
+  },
+  {
+   "index": 40,
+   "symbol": "_71_freqshift_minimum",
+   "name": "FreqShift Min",
+   "direction": "in",
+   "type": "control",
+   "min": -1000.0,
+   "max": 1000.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "FreqShift"
+  },
+  {
+   "index": 41,
+   "symbol": "_72_freqshift_maximum",
+   "name": "FreqShift Max",
+   "direction": "in",
+   "type": "control",
+   "min": -1000.0,
+   "max": 1000.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "FreqShift"
+  },
+  {
+   "index": 42,
+   "symbol": "_73_freqshift_exponent",
+   "name": "FreqShift Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "FreqShift"
+  },
+  {
+   "index": 43,
+   "symbol": "_74_freqshift_mod",
+   "name": "FreqShift Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "FreqShift"
+  },
+  {
+   "index": 44,
+   "symbol": "_90_st_stutter_amount",
+   "name": "Wet/Dry",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Stereo Stutter"
+  },
+  {
+   "index": 45,
+   "symbol": "_91_st_stutter_interval",
+   "name": "Interval",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 9.0,
+   "default": 6.0,
+   "properties": [
+    "integer",
+    "enumeration"
+   ],
+   "scale_points": [
+    [
+     0.0,
+     "1/256"
+    ],
+    [
+     1.0,
+     "1/128"
+    ],
+    [
+     2.0,
+     "1/64"
+    ],
+    [
+     3.0,
+     "1/32"
+    ],
+    [
+     4.0,
+     "1/16"
+    ],
+    [
+     5.0,
+     "1/8"
+    ],
+    [
+     6.0,
+     "1/4"
+    ],
+    [
+     7.0,
+     "1/2"
+    ],
+    [
+     8.0,
+     "1"
+    ],
+    [
+     9.0,
+     "2"
+    ]
+   ],
+   "group": "Stereo Stutter"
+  },
+  {
+   "index": 46,
+   "symbol": "_92_st_stutter_hardness",
+   "name": "Hardness",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 50.0,
+   "properties": [],
+   "group": "Stereo Stutter"
+  },
+  {
+   "index": 47,
+   "symbol": "_93_st_stutter_interval_modulation",
+   "name": "Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "Stereo Stutter"
+  },
+  {
+   "index": 48,
+   "symbol": "_a0_stereo_switch_amount",
+   "name": "Wet/Dry",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Stereo Switcher"
+  },
+  {
+   "index": 49,
+   "symbol": "_a1_stereo_switch_interval",
+   "name": "Interval",
+   "direction": "in",
+   "type": "control",
+   "min": 3.0,
+   "max": 10.0,
+   "default": 6.0,
+   "properties": [
+    "integer",
+    "enumeration"
+   ],
+   "scale_points": [
+    [
+     0.0,
+     "1/256"
+    ],
+    [
+     1.0,
+     "1/128"
+    ],
+    [
+     2.0,
+     "1/64"
+    ],
+    [
+     3.0,
+     "1/32"
+    ],
+    [
+     4.0,
+     "1/16"
+    ],
+    [
+     5.0,
+     "1/8"
+    ],
+    [
+     6.0,
+     "1/4"
+    ],
+    [
+     7.0,
+     "1/2"
+    ],
+    [
+     8.0,
+     "1"
+    ],
+    [
+     9.0,
+     "2"
+    ]
+   ],
+   "group": "Stereo Switcher"
+  },
+  {
+   "index": 50,
+   "symbol": "_a2_stereo_switch_interval_modulation",
+   "name": "Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "Stereo Switcher"
+  },
+  {
+   "index": 51,
+   "symbol": "_b0_stutter_amount",
+   "name": "Wet/Dry",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Stutter"
+  },
+  {
+   "index": 52,
+   "symbol": "_b1_stutter_interval",
+   "name": "Interval",
+   "direction": "in",
+   "type": "control",
+   "min": 3.0,
+   "max": 9.0,
+   "default": 6.0,
+   "properties": [
+    "integer",
+    "enumeration"
+   ],
+   "scale_points": [
+    [
+     0.0,
+     "1/256"
+    ],
+    [
+     1.0,
+     "1/128"
+    ],
+    [
+     2.0,
+     "1/64"
+    ],
+    [
+     3.0,
+     "1/32"
+    ],
+    [
+     4.0,
+     "1/16"
+    ],
+    [
+     5.0,
+     "1/8"
+    ],
+    [
+     6.0,
+     "1/4"
+    ],
+    [
+     7.0,
+     "1/2"
+    ],
+    [
+     8.0,
+     "1"
+    ],
+    [
+     9.0,
+     "2"
+    ]
+   ],
+   "group": "Stutter"
+  },
+  {
+   "index": 53,
+   "symbol": "_b2_stutter_length",
+   "name": "Length",
+   "direction": "in",
+   "type": "control",
+   "min": 13.0,
+   "max": 90.0,
+   "default": 50.0,
+   "properties": [],
+   "group": "Stutter"
+  },
+  {
+   "index": 54,
+   "symbol": "_b3_stutter_hardness",
+   "name": "Hardness",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 50.0,
+   "properties": [],
+   "group": "Stutter"
+  },
+  {
+   "index": 55,
+   "symbol": "_b4_stutter_interval_modulation",
+   "name": "Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "Stutter"
+  },
+  {
+   "index": 56,
+   "symbol": "_c0_filter_amount_lp",
+   "name": "LP",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Filter Wet/Dry"
+  },
+  {
+   "index": 57,
+   "symbol": "_c1_lp_freq_min",
+   "name": "Freq Min",
+   "direction": "in",
+   "type": "control",
+   "min": 40.0,
+   "max": 20000.0,
+   "default": 10000.0,
+   "properties": [],
+   "group": "Low Pass"
+  },
+  {
+   "index": 58,
+   "symbol": "_c2_lp_freq_max",
+   "name": "Freq Max",
+   "direction": "in",
+   "type": "control",
+   "min": 40.0,
+   "max": 20000.0,
+   "default": 100.0,
+   "properties": [],
+   "group": "Low Pass"
+  },
+  {
+   "index": 59,
+   "symbol": "_c3_lp_freq_exponent",
+   "name": "Freq Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Low Pass"
+  },
+  {
+   "index": 60,
+   "symbol": "_c4_lp_freq_mod",
+   "name": "Freq Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Low Pass"
+  },
+  {
+   "index": 61,
+   "symbol": "_c5_lp_q_min",
+   "name": "Q Min",
+   "direction": "in",
+   "type": "control",
+   "min": 0.10000000149011612,
+   "max": 4.0,
+   "default": 1.0,
+   "properties": [],
+   "group": "Low Pass"
+  },
+  {
+   "index": 62,
+   "symbol": "_c6_lp_q_max",
+   "name": "Q Max",
+   "direction": "in",
+   "type": "control",
+   "min": 0.10000000149011612,
+   "max": 4.0,
+   "default": 3.0,
+   "properties": [],
+   "group": "Low Pass"
+  },
+  {
+   "index": 63,
+   "symbol": "_c7_lp_q_exponent",
+   "name": "Q Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Low Pass"
+  },
+  {
+   "index": 64,
+   "symbol": "_c8_lp_q_mod",
+   "name": "Q Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Low Pass"
+  },
+  {
+   "index": 65,
+   "symbol": "_d0_filter_amount_hp",
+   "name": "HP",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Filter Wet/Dry"
+  },
+  {
+   "index": 66,
+   "symbol": "_d1_hp_freq_min",
+   "name": "Freq Min",
+   "direction": "in",
+   "type": "control",
+   "min": 40.0,
+   "max": 20000.0,
+   "default": 50.0,
+   "properties": [],
+   "group": "High Pass"
+  },
+  {
+   "index": 67,
+   "symbol": "_d2_hp_freq_max",
+   "name": "Freq Max",
+   "direction": "in",
+   "type": "control",
+   "min": 40.0,
+   "max": 20000.0,
+   "default": 1000.0,
+   "properties": [],
+   "group": "High Pass"
+  },
+  {
+   "index": 68,
+   "symbol": "_d3_hp_freq_exponent",
+   "name": "Freq Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "High Pass"
+  },
+  {
+   "index": 69,
+   "symbol": "_d4_hp_freq_mod",
+   "name": "Freq Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "High Pass"
+  },
+  {
+   "index": 70,
+   "symbol": "_d5_hp_q_min",
+   "name": "Q Min",
+   "direction": "in",
+   "type": "control",
+   "min": 0.10000000149011612,
+   "max": 4.0,
+   "default": 1.0,
+   "properties": [],
+   "group": "High Pass"
+  },
+  {
+   "index": 71,
+   "symbol": "_d6_hp_q_max",
+   "name": "Q Max",
+   "direction": "in",
+   "type": "control",
+   "min": 0.10000000149011612,
+   "max": 4.0,
+   "default": 3.0,
+   "properties": [],
+   "group": "High Pass"
+  },
+  {
+   "index": 72,
+   "symbol": "_d7_hp_q_exponent",
+   "name": "Q Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "High Pass"
+  },
+  {
+   "index": 73,
+   "symbol": "_d8_hp_q_mod",
+   "name": "Q Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "High Pass"
+  },
+  {
+   "index": 74,
+   "symbol": "_e0_filter_amount_bp",
+   "name": "BP",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Filter Wet/Dry"
+  },
+  {
+   "index": 75,
+   "symbol": "_e1_bp_freq_min",
+   "name": "Freq Min",
+   "direction": "in",
+   "type": "control",
+   "min": 40.0,
+   "max": 20000.0,
+   "default": 3000.0,
+   "properties": [],
+   "group": "Band Pass"
+  },
+  {
+   "index": 76,
+   "symbol": "_e2_bp_freq_max",
+   "name": "Freq Max",
+   "direction": "in",
+   "type": "control",
+   "min": 40.0,
+   "max": 20000.0,
+   "default": 10000.0,
+   "properties": [],
+   "group": "Band Pass"
+  },
+  {
+   "index": 77,
+   "symbol": "_e3_bp_freq_exponent",
+   "name": "Freq Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Band Pass"
+  },
+  {
+   "index": 78,
+   "symbol": "_e4_bp_freq_mod",
+   "name": "Freq Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Band Pass"
+  },
+  {
+   "index": 79,
+   "symbol": "_e5_bp_q_min",
+   "name": "Q Min",
+   "direction": "in",
+   "type": "control",
+   "min": 0.10000000149011612,
+   "max": 6.0,
+   "default": 1.0,
+   "properties": [],
+   "group": "Band Pass"
+  },
+  {
+   "index": 80,
+   "symbol": "_e6_bp_q_max",
+   "name": "Q Max",
+   "direction": "in",
+   "type": "control",
+   "min": 0.10000000149011612,
+   "max": 6.0,
+   "default": 4.0,
+   "properties": [],
+   "group": "Band Pass"
+  },
+  {
+   "index": 81,
+   "symbol": "_e7_bp_q_exponent",
+   "name": "Q Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Band Pass"
+  },
+  {
+   "index": 82,
+   "symbol": "_e8_bp_q_mod",
+   "name": "Q Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Band Pass"
+  },
+  {
+   "index": 83,
+   "symbol": "_f0_filter_amount_notch",
+   "name": "Notch",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Filter Wet/Dry"
+  },
+  {
+   "index": 84,
+   "symbol": "_f1_notch_freq_min",
+   "name": "Freq Min",
+   "direction": "in",
+   "type": "control",
+   "min": 40.0,
+   "max": 20000.0,
+   "default": 200.0,
+   "properties": [],
+   "group": "Notch"
+  },
+  {
+   "index": 85,
+   "symbol": "_f2_notch_freq_max",
+   "name": "Freq Max",
+   "direction": "in",
+   "type": "control",
+   "min": 40.0,
+   "max": 20000.0,
+   "default": 2000.0,
+   "properties": [],
+   "group": "Notch"
+  },
+  {
+   "index": 86,
+   "symbol": "_f3_notch_freq_exponent",
+   "name": "Freq Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Notch"
+  },
+  {
+   "index": 87,
+   "symbol": "_f4_notch_freq_mod",
+   "name": "Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Notch"
+  },
+  {
+   "index": 88,
+   "symbol": "_f5_notch_q_min",
+   "name": "Q Min",
+   "direction": "in",
+   "type": "control",
+   "min": 0.10000000149011612,
+   "max": 4.0,
+   "default": 0.5,
+   "properties": [],
+   "group": "Notch"
+  },
+  {
+   "index": 89,
+   "symbol": "_f6_notch_q_max",
+   "name": "Q Max",
+   "direction": "in",
+   "type": "control",
+   "min": 0.10000000149011612,
+   "max": 4.0,
+   "default": 3.0,
+   "properties": [],
+   "group": "Notch"
+  },
+  {
+   "index": 90,
+   "symbol": "_f7_notch_q_exponent",
+   "name": "Q Mod Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 2.0,
+   "properties": [],
+   "group": "Notch"
+  },
+  {
+   "index": 91,
+   "symbol": "_f8_notch_q_mod",
+   "name": "Q Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Notch"
+  },
+  {
+   "index": 92,
+   "symbol": "_g0_filter_amount_flanger",
+   "name": "Wet/Dry",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Flanger"
+  },
+  {
+   "index": 93,
+   "symbol": "_g1_flanger_freq_max",
+   "name": "Freq",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 10.0,
+   "default": 4.199999809265137,
+   "properties": [],
+   "group": "Flanger"
+  },
+  {
+   "index": 94,
+   "symbol": "_g2_flanger_freq_mod",
+   "name": "Freq Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 100.0,
+   "properties": [],
+   "group": "Flanger"
+  },
+  {
+   "index": 95,
+   "symbol": "_g3_flanger_fback_max",
+   "name": "Feedback",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 50.0,
+   "properties": [],
+   "group": "Flanger"
+  },
+  {
+   "index": 96,
+   "symbol": "_g4_flanger_fback_mod",
+   "name": "Feedback Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 100.0,
+   "properties": [],
+   "group": "Flanger"
+  },
+  {
+   "index": 97,
+   "symbol": "_g5_flanger_intensity_max",
+   "name": "Intensity",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 50.0,
+   "properties": [],
+   "group": "Flanger"
+  },
+  {
+   "index": 98,
+   "symbol": "_g6_flanger_intensity_mod",
+   "name": "Intensity Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 100.0,
+   "properties": [],
+   "group": "Flanger"
+  },
+  {
+   "index": 99,
+   "symbol": "_h0_filter_amount_phaser",
+   "name": "Wet/Dry",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Phaser"
+  },
+  {
+   "index": 100,
+   "symbol": "_h1_phaser_freq",
+   "name": "Freq",
+   "direction": "in",
+   "type": "control",
+   "min": 0.10000000149011612,
+   "max": 10.0,
+   "default": 4.300000190734863,
+   "properties": [],
+   "group": "Phaser"
+  },
+  {
+   "index": 101,
+   "symbol": "_h2_phaser_freq_mod",
+   "name": "Freq Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 10.0,
+   "properties": [],
+   "group": "Phaser"
+  },
+  {
+   "index": 102,
+   "symbol": "_h3_phaser_mod_inv",
+   "name": "Mod Inversion",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "Phaser"
+  },
+  {
+   "index": 103,
+   "symbol": "_i0_pingpong_amount_min",
+   "name": "Wet/Dry Min",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 104,
+   "symbol": "_i1_pingpong_amount_max",
+   "name": "Wet/Dry Max",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 100.0,
+   "properties": [],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 105,
+   "symbol": "_i2_pingpong_amount_exponent",
+   "name": "Wet/Dry Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 0.5,
+   "properties": [],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 106,
+   "symbol": "_i3_pingpong_amount_mod",
+   "name": "Wet/Dry Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 107,
+   "symbol": "_i4_pingpong_feedback_min",
+   "name": "Feedback Min",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 70.0,
+   "properties": [],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 108,
+   "symbol": "_i5_pingpong_feedback_max",
+   "name": "Feedback Max",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 100.0,
+   "properties": [],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 109,
+   "symbol": "_i6_pingpong_feedback_exponent",
+   "name": "Feedback Curve",
+   "direction": "in",
+   "type": "control",
+   "min": 0.25,
+   "max": 4.0,
+   "default": 0.5,
+   "properties": [],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 110,
+   "symbol": "_i7_pingpong_feedback_mod",
+   "name": "Feedback Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 111,
+   "symbol": "_i8_pingpong_delay_triplet",
+   "name": "Triplett",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 0.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 112,
+   "symbol": "_i9_pingpong_delay_synced_partial",
+   "name": "Division",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 5.0,
+   "default": 3.0,
+   "properties": [
+    "integer",
+    "enumeration"
+   ],
+   "scale_points": [
+    [
+     0.0,
+     "1/64"
+    ],
+    [
+     1.0,
+     "1/32"
+    ],
+    [
+     2.0,
+     "1/16"
+    ],
+    [
+     3.0,
+     "1/8"
+    ],
+    [
+     4.0,
+     "1/4"
+    ],
+    [
+     5.0,
+     "1/2"
+    ]
+   ],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 113,
+   "symbol": "_ia_pingpong_ping",
+   "name": "Ping Delay",
+   "direction": "in",
+   "type": "control",
+   "min": 1.0,
+   "max": 8.0,
+   "default": 3.0,
+   "properties": [
+    "integer"
+   ],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 114,
+   "symbol": "_ib_pingpong_pong",
+   "name": "Pong Delay",
+   "direction": "in",
+   "type": "control",
+   "min": 1.0,
+   "max": 8.0,
+   "default": 3.0,
+   "properties": [
+    "integer"
+   ],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 115,
+   "symbol": "_ic_pingpong_on_buildup_reset",
+   "name": "Reset On Start",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": 1.0,
+   "properties": [
+    "toggled"
+   ],
+   "group": "PingPongDelay"
+  },
+  {
+   "index": 116,
+   "symbol": "_k0_reverb_amount",
+   "name": "Wet/Dry",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Reverb"
+  },
+  {
+   "index": 117,
+   "symbol": "_k1_reverb_amount_mod",
+   "name": "Wet/Dry Modulation",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Reverb"
+  },
+  {
+   "index": 118,
+   "symbol": "_k2_reverb_feedback",
+   "name": "Feedback",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Reverb"
+  },
+  {
+   "index": 119,
+   "symbol": "_k3_reverb_damp",
+   "name": "Damping",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 100.0,
+   "default": 60.0,
+   "properties": [],
+   "group": "Reverb"
+  },
+  {
+   "index": 120,
+   "symbol": "_k4_reverb_lowcut",
+   "name": "Low Cut",
+   "direction": "in",
+   "type": "control",
+   "min": 5.0,
+   "max": 25000.0,
+   "default": 5.0,
+   "properties": [],
+   "group": "Reverb"
+  },
+  {
+   "index": 121,
+   "symbol": "_k5_reverb_highcut",
+   "name": "High Cut",
+   "direction": "in",
+   "type": "control",
+   "min": 5.0,
+   "max": 25000.0,
+   "default": 24000.0,
+   "properties": [],
+   "group": "Reverb"
+  },
+  {
+   "index": 122,
+   "symbol": "_k6_reverb_crossfreq",
+   "name": "Cross Freq",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 25000.0,
+   "default": 3000.0,
+   "properties": [],
+   "group": "Reverb"
+  },
+  {
+   "index": 123,
+   "symbol": "_k7_reverb_predelay",
+   "name": "Predelay",
+   "direction": "in",
+   "type": "control",
+   "min": 0.0,
+   "max": 2800.0,
+   "default": 0.0,
+   "properties": [],
+   "group": "Reverb"
+  },
+  {
+   "index": 124,
+   "symbol": "buildup_position",
+   "name": "buildup position",
+   "direction": "out",
+   "type": "control",
+   "min": 0.0,
+   "max": 1.0,
+   "default": null,
+   "properties": []
+  },
+  {
+   "index": 125,
+   "symbol": "host_bpm",
+   "name": "Host BPM",
+   "direction": "out",
+   "type": "control",
+   "min": 10.0,
+   "max": 400.0,
+   "default": null,
+   "properties": []
+  }
+ ],
+ "uis": []
+}
