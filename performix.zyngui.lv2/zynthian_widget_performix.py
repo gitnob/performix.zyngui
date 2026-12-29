@@ -10,19 +10,22 @@
 # not as a standalone fullscreen view.
 #
 # Layout:
-#   - 13 tabs across the top (MAIN, NOISE, WAVEFOLD, DISTORT, FREQSHIFT,
-#     STUTTER, LOW PASS, HIGH PASS, BAND PASS, NOTCH, FLANGER, PHASER,
-#     DELAY, REVERB). Tapping a tab shows its parameters and rebinds the knobs
-#     to that group's first control.
+#   - 14 tabs across the top with short labels (MAIN, NOISE, WAVE, DIST, FREQ,
+#     STUT, LP, HP, BP, NOTCH, FLNG, PHSR, DELAY, REVB). The tab strip is a
+#     touchable band of about 10% of the pane height; the tabs have equal width.
+#     Tapping a tab shows its parameters and rebinds the knobs to that group's
+#     first control; the active tab also follows whichever standard 4-knob
+#     control page of this processor is selected in the chain-control view.
 #   - The parameter grid of the selected tab fills the middle: drag a slider,
 #     double-tap a slider to reset it to its default, tap a switch or one of
-#     the build-up style segments.
-#   - Right edge: a vertical crossfader bar (the _00_cross_fader parameter) that
-#     can be dragged up and down; double-tap resets it.
-#   - Bottom-left: a half-height, read-only build-up position meter (fills from
-#     the bottom as buildup_position goes 0 -> 1). Beside it, in very small
-#     letters, the active build-up style; tapping it jumps to the Style control
-#     so you can change it with the knobs.
+#     the build-up style segments (rectangular buttons).
+#   - Left edge: a vertical crossfader bar (the _00_cross_fader parameter,
+#     about 10% of the pane width) that can be dragged up and down;
+#     double-tap resets it.
+#   - Right edge: a full-height, read-only build-up position meter (fills from
+#     the bottom to the top as buildup_position goes 0 -> 1). Just below its
+#     lower-left corner, in very small letters, the active build-up style;
+#     tapping it jumps to the Style control so you can change it with the knobs.
 #
 # Data: LV2 output control ports ("monitors"), polled ~30 times/s while shown:
 #   self.monitors[symbol] -> float        (buildup_position, host_bpm)
@@ -37,6 +40,7 @@
 
 import time
 import tkinter
+import math
 import tkinter.font as tkfont
 
 from zyngui import zynthian_gui_config
@@ -80,9 +84,46 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
     }
 
     # Value units to append when displaying a number
-    UNITS = {
-        "_02_bpm_host": "bpm", "_03_bpm_custom": "bpm",
+    UNITS = {}
+
+    # --- Value readouts -------------------------------------------------------
+    # Non-integer (one-decimal float) frequency parameters. Everything else
+    # that is a frequency is Hz-scaled and gets the integer/"x.xk" rule below.
+    FLOAT_FREQ_SYMBOLS = {"_g1_flanger_freq_max", "_h1_phaser_freq"}
+
+    # Hz-scaled frequency parameters: integer below 1 kHz, "x.xk" at/above it.
+    HZ_SYMBOLS = {
+        "_70_freqshift_amount", "_71_freqshift_minimum", "_72_freqshift_maximum",
+        "_c1_lp_freq_min", "_c2_lp_freq_max",
+        "_d1_hp_freq_min", "_d2_hp_freq_max",
+        "_e1_bp_freq_min", "_e2_bp_freq_max",
+        "_f1_notch_freq_min", "_f2_notch_freq_max",
+        "_k6_reverb_crossfreq",
+        "_k4_reverb_lowcut", "_k5_reverb_highcut",
     }
+
+    # Note-value control: integer (0-5) -> note-name fraction.
+    NOTE_MEASURE_SYMBOLS = {"_12_looper_note_measure"}
+    NOTE_MEASURE_FRACS = {0: "1/64", 1: "1/32", 2: "1/16", 3: "1/8", 4: "1/4", 5: "1/2"}
+
+    # Interval controls: integer -> duration fraction (2^(v-8)).
+    INTERVAL_SYMBOLS = {"_91_st_stutter_interval", "_a1_stereo_switch_interval",
+                        "_b1_stereo_switch_interval",
+                        "_b1_stutter_interval"}
+    INTERVAL_FRACS = {0: "1/256", 1: "1/128", 2: "1/64", 3: "1/32", 4: "1/16",
+                      5: "1/8", 6: "1/4", 7: "1/2", 8: "1", 9: "2", 10: "4"}
+
+    # Logarithmic-scale frequency sliders (audio filters, 20-10000 Hz range)
+    LOG_SYMBOLS = {
+        "_c1_lp_freq_min", "_c2_lp_freq_max",
+        "_d1_hp_freq_min", "_d2_hp_freq_max",
+        "_e1_bp_freq_min", "_e2_bp_freq_max",
+        "_f1_notch_freq_min", "_f2_notch_freq_max",
+        "_k4_reverb_lowcut", "_k5_reverb_highcut",
+    }
+
+    # Noise frequency controls: always display as integer (no decimal)
+    INT_ONLY_SYMBOLS = {"_41_p_noise_minimum", "_42_p_noise_maximum"}
 
     # ---------------------------------------------------------------------------
     # Parameter map: tab title -> ordered list of control symbols
@@ -91,7 +132,7 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
     TABS = [
         ("Main", [
             "_01_cross_trigger",
-            "_02_bpm_host", "_03_bpm_custom", "_04_bpm_host_switch",
+            "_03_bpm_custom", "_04_bpm_host_switch",
             "_10_looper_onoff", "_11_looper_measure_counter",
             "_12_looper_note_measure", "_13_looper_beat_triplet",
             "_20_buildup_style", "_21_buildup_length", "_23_buildup_amplitude"
@@ -168,19 +209,35 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
         ]),
     ]
 
+    # Short tab labels (<= 5 letters) shown on the tab strip (one per TABS entry)
+    TAB_TITLES = ["MAIN", "NOISE", "FOLD", "DIST", "SHIFT", "STUT",
+                  "LP", "HP", "BP", "NOTCH", "FLNG", "PHSR", "DELAY", "REVB"]
+
+    # The four filter AMOUNTS (_c0/_d0/_e0/_f0) all live on one shared standard
+    # screen (Filter Wet/Dry0). Selecting a filter tab rebinds to that filter's
+    # own frequency control instead, so each tab lands on its own screen.
+    # Keyed by the tab's first symbol (the amount); any first symbol not listed
+    # here keeps the default behaviour (rebind to the first symbol).
+    TAB_REBIND = {
+        "_c0_filter_amount_lp": "_c1_lp_freq_min",
+        "_d0_filter_amount_hp": "_d1_hp_freq_min",
+        "_e0_filter_amount_bp": "_e1_bp_freq_min",
+        "_f0_filter_amount_notch": "_f1_notch_freq_min",
+    }
+
     # Short display names for each control (the plugin does not declare labels)
     NAMES = {
         # main
         "_01_cross_trigger": "Cross Trig",
-        "_02_bpm_host": "BPM Host", "_03_bpm_custom": "BPM Custom",
+        "_03_bpm_custom": "BPM Custom",
         "_04_bpm_host_switch": "Host BPM?",
         "_10_looper_onoff": "Looper On/Off", "_11_looper_measure_counter": "Measures",
         "_12_looper_note_measure": "Note Value", "_13_looper_beat_triplet": "Beat Triplet",
         "_20_buildup_style": "Style", "_21_buildup_length": "Length",
-        "_23_buildup_amplitude": "Amplitude",
+        "_23_buildup_amplitude": "Manual FX",
         # noise
-        "_40_p_noise_amount": "Amount", "_41_p_noise_minimum": "Min",
-        "_42_p_noise_maximum": "Max", "_43_p_noise_raise_exponent": "Raise Exp",
+        "_40_p_noise_amount": "Amount", "_41_p_noise_minimum": "FreqShift Min",
+        "_42_p_noise_maximum": "FreqShift Max", "_43_p_noise_raise_exponent": "Raise Exp",
         "_44_p_noise_max_freq_mod": "Freq Mod", "_45_p_noise_q": "Q",
         "_46_p_noise_fx_onoff": "FX On/Off",
         # wavefold
@@ -262,7 +319,7 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
         self.controls = []       # drawn control rows of the current tab
         self.xf_geom = None      # crossfader bar geometry (set in draw)
         self.buildup_geom = None # build-up meter geometry (set in draw)
-        self.style_hit = None    # style label hit area
+        self.buildup_cap = None  # rotated caption item on the build-up meter
         self.last_tap = (None, 0.0)
         self.drag = None
 
@@ -324,21 +381,54 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
         b = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
         return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
 
+    def _round_rect(self, canvas, x0, y0, x1, y1, r, **kw):
+        """Filled rounded rectangle as a smooth polygon (no oval)."""
+        r = min(r, (x1 - x0) / 2, (y1 - y0) / 2)
+        pts = [(x0 + r, y0), (x1 - r, y0), (x1, y0 + r), (x1, y1 - r),
+               (x1 - r, y1), (x0 + r, y1), (x0, y1 - r), (x0, y0 + r)]
+        return canvas.create_polygon(pts, smooth=True, **kw)
+
     # ---------------------------------------------------------------------------
     # Value formatting
     # ---------------------------------------------------------------------------
 
     def get_text(self, zctrl):
         v = zctrl.value
+        sym = zctrl.symbol
+        # Note-value control: integer (0-5) -> note-name fraction
+        if sym in self.NOTE_MEASURE_SYMBOLS:
+            try:
+                return self.NOTE_MEASURE_FRACS.get(int(round(float(v))), str(v))
+            except (TypeError, ValueError):
+                return str(v)
+        # Interval controls: integer -> duration fraction
+        if sym in self.INTERVAL_SYMBOLS:
+            try:
+                return self.INTERVAL_FRACS.get(int(round(float(v))), str(v))
+            except (TypeError, ValueError):
+                return str(v)
         try:
             f = float(v)
         except (TypeError, ValueError):
             return str(v)   # e.g. a non-numeric sentinel such as "buildup"
+        # Noise frequency controls: always integer (no decimal)
+        if sym in self.INT_ONLY_SYMBOLS:
+            return str(int(round(f)))
+        # Non-integer frequency parameters stay as one-decimal floats (no "k")
+        if sym in self.FLOAT_FREQ_SYMBOLS:
+            return "%.1f" % f
+        # Hz-scaled frequency parameters: integer below 1 kHz, "x.xk" at/above it
+        if sym in self.HZ_SYMBOLS:
+            sign = "-" if f < 0 else ""
+            af = abs(f)
+            if af < 1000:
+                return sign + str(int(round(af)))
+            return sign + ("%.1fk" % (af / 1000.0))
         if abs(f - round(f)) < 1e-6:
             s = str(int(round(f)))
         else:
             s = ("%g" % round(f, 2))
-        unit = self.UNITS.get(zctrl.symbol, "")
+        unit = self.UNITS.get(sym, "")
         return s + (" " + unit if unit else "")
 
     def rel(self, zctrl):
@@ -349,7 +439,14 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
             v = float(zctrl.value)
         except (TypeError, ValueError):
             return 0.0
-        return min(1.0, max(0.0, (v - zctrl.value_min) / span))
+        vmin = zctrl.value_min
+        vmax = zctrl.value_max
+        if zctrl.symbol in self.LOG_SYMBOLS and vmin > 0 and vmax > 0:
+            lv = math.log10(v)
+            lvmin = math.log10(vmin)
+            lvmax = math.log10(vmax)
+            return min(1.0, max(0.0, (lv - lvmin) / (lvmax - lvmin)))
+        return min(1.0, max(0.0, (v - vmin) / span))
 
     def choice_value(self, zctrl, i, n):
         """Value for the i-th (0..n-1) segment of a choice control with n labels.
@@ -406,6 +503,43 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
             self.show_page(idx)
 
     # ---------------------------------------------------------------------------
+    # Following the standard control page: the active tab must match the
+    # 4-knob control page currently selected in the chain-control view
+    # ---------------------------------------------------------------------------
+
+    def _tab_for_symbol(self, symbol):
+        """Index of the tab whose parameter list contains the given symbol"""
+        for i, (_title, syms) in enumerate(self.TABS):
+            if symbol in syms:
+                return i
+        return None
+
+    def sync_tab_from_screen(self):
+        """If the chain-control view has a different control page of this
+        processor selected, switch the active tab to the one holding it"""
+        proc = self.processor
+        if proc is None:
+            return
+        try:
+            screens = list(proc.ctrl_screens_dict)
+            cur = proc.current_screen_index
+        except AttributeError:
+            return
+        if not screens or not isinstance(cur, int) or not (0 <= cur < len(screens)):
+            return
+        # `screens` is the ordered list of screen *keys*; `cur` is the
+        # 0-based position of the selected control page, so the active
+        # control list is the value stored under that key.
+        key = screens[cur]
+        for zctrl in proc.ctrl_screens_dict.get(key, []):
+            tab = self._tab_for_symbol(zctrl.symbol)
+            if tab is not None:
+                if tab != self.cur_tab:
+                    self.cur_tab = tab
+                    self.layout_key = None
+                return
+
+    # ---------------------------------------------------------------------------
     # Drawing
     # ---------------------------------------------------------------------------
 
@@ -416,25 +550,27 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
         self.controls = []
         self.xf_geom = None
         self.buildup_geom = None
-        self.style_hit = None
+        self.buildup_cap = None
         self.drag = None
 
         w, h = self.width, self.height
         fs = zynthian_gui_config.font_size
-        tab_h = int(1.0 * fs)
+        # Tab strip: a touchable band of ~15% of the pane height
+        tab_h = max(int(1.0 * fs), int(0.15 * h))
         gap = max(4, int(0.35 * fs))
 
-        # Right vertical crossfader strip
-        xf_w = int(1.7 * fs)
-        xf_x0 = w - xf_w
-        # Bottom-left build-up meter (half height, rising from the bottom)
+        # Left vertical crossfader strip (~10% of the pane width)
+        xf_w = max(int(1.7 * fs), int(0.10 * w))
+        # Right build-up meter (full content height, rising from the bottom)
         meter_w = int(1.4 * fs)
-        meter_h = max(tab_h + gap, int((h - tab_h) * 0.5))
+        # Shared vertical extent of the two side bars
+        bar_y0 = tab_h + gap
+        bar_y1 = h - gap
 
-        # Tabs across the top
+        # Tabs across the top (equal width, short labels)
         n = len(self.TABS)
         tab_w = w / n
-        titles = [t[0].upper() for t in self.TABS]
+        titles = self.TAB_TITLES
         tab_font = self.fit_font(min(1.0 * fs, 0.62 * tab_h), titles, tab_w - 0.7 * fs, "bold",
                                  zynthian_gui_config.font_family)
         for t, title in enumerate(titles):
@@ -447,11 +583,11 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
                                fill=self.HL if cur else self.TX_OFF)
             self.hits.append((x0, 0, x0 + tab_w, tab_h, "tab", t))
 
-        # Content region (between the left meter and the right crossfader)
-        cx0 = meter_w + gap
-        cx1 = xf_x0 - gap
-        cy0 = tab_h + gap
-        cy1 = h - gap
+        # Content region (between the left crossfader and the right meter)
+        cx0 = xf_w + gap
+        cx1 = w - meter_w - gap
+        cy0 = bar_y0
+        cy1 = bar_y1
         cw = cx1 - cx0
 
         symbols = self.TABS[self.cur_tab][1]
@@ -480,50 +616,47 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
             y0 = cy0 + r * (row_h + row_gap)
             self.draw_control(sym, zctrl, x0, y0, x0 + col_w, y0 + row_h, label_font)
 
-        # Bottom-left build-up meter (read-only)
-        bx0 = 0
-        bx1 = meter_w
-        by1 = h
-        by0 = h - meter_h
+        # Right-edge build-up meter (read-only)
+        bx1 = w - gap / 2
+        bx0 = bx1 - meter_w
+        by0 = bar_y0
+        by1 = bar_y1
         canvas.create_rectangle(bx0, by0, bx1, by1, width=0, fill=self.ROW_BG)
         # Filled portion grows from the bottom
         frac = self._buildup_frac()
         fh = (by1 - by0) * frac
         self.buildup_geom = {"x0": bx0, "w": bx1 - bx0, "y0": by0, "y1": by1, "h": by1 - by0}
-        fill_id = canvas.create_rectangle(bx0, by1 - fh, bx1, by1, width=0, fill=self.HL)
+        # Build-up fill: dark green, matching the selected tab's background
+        fill_id = canvas.create_rectangle(bx0, by1 - fh, bx1, by1, width=0,
+                                         fill=self.mix(self.BG, self.HL, 0.28))
         self.buildup_geom["fill"] = fill_id
-        # Caption (rotated) at the base of the meter
+        # Caption (rotated) along the meter: shows the selected build-up style,
+        # so the bar reads out the active mode instead of a fixed label
         cap_font = self.get_font(0.5 * fs, "bold")
-        canvas.create_text((bx0 + bx1) / 2, by0 + (by1 - by0) * 0.5, text="BUILD-UP", font=cap_font,
-                          fill=self.TX_OFF, anchor=tkinter.CENTER, angle=90)
-
-        # Style label just to the right of the meter, in very small letters
-        style = self._buildup_style_label()
-        sfont = self.get_font(max(8, int(0.5 * fs)))
-        sx0 = bx1 + gap
-        sy = by1 - 2
-        self.style_hit = canvas.create_text(sx0, sy, text=style.upper(), font=sfont, fill=self.TX_OFF,
-                                           anchor=tkinter.SW)
-        sw = sfont.measure(style.upper()) + 6
-        self.hits.append((sx0 - 4, sy - int(1.2 * fs), sx0 + sw, by1, "style", None))
-
-        # Right vertical crossfader bar
-        fx0 = xf_x0 + gap / 2
-        fx1 = w - gap / 2
-        fy0 = tab_h + gap
-        fy1 = h - gap
+        self.buildup_cap = canvas.create_text(
+            (bx0 + bx1) / 2, (by0 + by1) / 2, text=self._buildup_style_label().upper(),
+            font=cap_font, fill=self.TX_OFF, anchor=tkinter.CENTER, angle=90)
+        # Left-edge crossfader bar (draggable)
+        fx0 = gap / 2
+        fx1 = fx0 + xf_w
+        fy0 = bar_y0
+        fy1 = bar_y1
         canvas.create_rectangle(fx0, fy0, fx1, fy1, width=0, fill=self.ROW_BG)
+        # Full-height track so the bar reads as a complete crossfader
+        # (the moving handle is drawn on top of this)
+        trw = max(4, int(0.6 * fs))
+        trc = (fx0 + fx1) / 2
+        canvas.create_rectangle(trc - trw / 2, fy0 + 2, trc + trw / 2, fy1 - 2,
+                                width=0, fill=self.TRACK)
         fr = min((fx1 - fx0) / 2 - 2, 0.5 * fs)
         # handle sits at the current crossfader value (bottom = 0, top = max)
         xv = self._xf_rel()
         hy = fy1 - xv * (fy1 - fy0)
         handle_id = canvas.create_rectangle(fx0 + 3, hy - fr, fx1 - 3, hy + fr, width=0, fill=self.HL)
-        # value readout at the very top of the strip
+        # "XF" label written vertically along the slider track
         vfont = self.get_font(0.6 * fs, "bold")
-        canvas.create_text((fx0 + fx1) / 2, fy0 + int(0.4 * fs), text="XF", font=vfont, fill=self.TX_OFF)
-        val_id = canvas.create_text((fx0 + fx1) / 2, fy0 + int(1.3 * fs), text="", font=self.get_font(0.55 * fs),
-                                    fill=self.HL, anchor=tkinter.N)
-        self.xf_geom = {"x0": fx0, "x1": fx1, "y0": fy0, "y1": fy1, "val": val_id, "handle": handle_id}
+        canvas.create_text((fx0 + fx1) / 2, (fy0 + fy1) / 2, text="Crossfader FX", font=vfont, fill=self.TX_OFF, angle=90)
+        self.xf_geom = {"x0": fx0, "x1": fx1, "y0": fy0, "y1": fy1, "handle": handle_id}
         self.hits.append((fx0 - 4, fy0, fx1 + 4, fy1, "xf", None))
 
         # Seed the dynamic readouts once so they are correct before the first tick
@@ -560,15 +693,19 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
             canvas.create_rectangle(tx0, cy - th / 2, tx1, cy + th / 2, width=0, fill=self.TRACK)
             ctl["fill"] = canvas.create_rectangle(tx0, cy - th / 2, tx0, cy + th / 2, width=0, fill=self.FILL)
             hr = min(0.42 * row_h - 2, 0.6 * fs)
-            ctl["handle"] = canvas.create_oval(tx0 - hr, cy - hr, tx0 + hr, cy + hr, width=2, fill=self.PANEL, outline=self.HANDLE)
+            hw = hr * 0.7
+            ctl["handle"] = canvas.create_rectangle(tx0 - hw, cy - hr, tx0 + hw, cy + hr,
+                                            width=2, fill=self.PANEL, outline=self.HANDLE)
             ctl["track"] = (tx0, tx1)
         elif kind == "toggle":
             sw, sh = 2.6 * fs, min(1.3 * fs, row_h - 4)
             sx1 = right - 0.2 * fs
             sx0 = sx1 - sw
-            ctl["pill"] = canvas.create_oval(sx0 - sh / 2, cy - sh / 2, sx1 + sh / 2, cy + sh / 2, width=0, fill=self.TRACK)
+            ctl["pill"] = canvas.create_rectangle(sx0 - sh / 2, cy - sh / 2, sx1 + sh / 2, cy + sh / 2,
+                                         width=0, fill=self.TRACK)
             kr = sh / 2 - 2
-            ctl["knob"] = canvas.create_oval(sx0 + 2, cy - kr, sx0 + 2 + 2 * kr, cy + kr, width=0, fill=self.PANEL)
+            ctl["knob"] = canvas.create_rectangle(sx0 + 2, cy - kr, sx0 + 2 + 2 * kr, cy + kr,
+                                         width=0, fill=self.PANEL)
             ctl["track"] = (sx0 + 2, sx1 - 2 - 2 * kr)
         else:   # choice: build-up style segments
             labels = self.STYLE_LABELS
@@ -579,7 +716,8 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
             ctl["segs"] = []
             for i, label in enumerate(labels):
                 sx0 = seg_x0 + i * seg_w
-                bg = canvas.create_oval(sx0 + 2, cy - sh / 2, sx0 + seg_w - 2, cy + sh / 2, width=0, fill=self.TRACK)
+                bg = canvas.create_rectangle(sx0 + 2, cy - sh / 2, sx0 + seg_w - 2, cy + sh / 2,
+                                     width=0, fill=self.TRACK)
                 txt = canvas.create_text(sx0 + seg_w / 2, cy, text=label, font=sfont, fill=self.TX)
                 ctl["segs"].append((bg, txt))
             ctl["track"] = (seg_x0, seg_x1)
@@ -616,25 +754,25 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
 
     def _update_bars(self):
         canvas = self.widget_canvas
-        # Crossfader handle + value
+        # Crossfader handle
         if self.xf_geom:
             g = self.xf_geom
             xv = self._xf_rel()
             hy = g["y1"] - xv * (g["y1"] - g["y0"])
             fr = min((g["x1"] - g["x0"]) / 2 - 2, 0.5 * zynthian_gui_config.font_size)
             canvas.coords(g["handle"], g["x0"] + 3, hy - fr, g["x1"] - 3, hy + fr)
-            try:
-                zx = self.processor.controllers_dict.get(self.XF_SYMBOL)
-                if zx:
-                    canvas.itemconfigure(g["val"], text=self.get_text(zx))
-            except Exception:
-                pass
         # Build-up meter fill
         if self.buildup_geom and self.buildup_geom.get("fill") is not None:
             g = self.buildup_geom
             frac = self._buildup_frac()
             fh = (g["y1"] - g["y0"]) * frac
             canvas.coords(g["fill"], g["x0"], g["y1"] - fh, g["x0"] + g["w"], g["y1"])
+        # Build-up meter caption: track the selected style so it updates live
+        if getattr(self, "buildup_cap", None) is not None:
+            try:
+                canvas.itemconfigure(self.buildup_cap, text=self._buildup_style_label().upper())
+            except Exception:
+                pass
 
     # ---------------------------------------------------------------------------
     # Updating what changed
@@ -643,8 +781,9 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
     def update_control(self, ctl, force=False):
         zctrl = ctl["zctrl"]
         value = zctrl.value
-        if value == ctl["last"] and not force:
-            return
+        # No early-return: re-derive from zctrl.value every tick so the widget
+        # mirrors the standard Zynthian knob (the crossfader already does this
+        # via _update_bars; sliders/toggles/choices do it here).
         ctl["last"] = value
         canvas = self.widget_canvas
         kind = ctl["kind"]
@@ -678,6 +817,7 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
     def refresh_gui(self):
         if self.processor is None or self.width < 10 or self.height < 10:
             return
+        self.sync_tab_from_screen()
         key = (self.width, self.height, self.cur_tab)
         if key != self.layout_key:
             self.layout_key = key
@@ -707,7 +847,7 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
             self.cur_tab = tab
             self.layout_key = None
         first = self.TABS[tab][1][0]
-        self.rebind(first)
+        self.rebind(self.TAB_REBIND.get(first, first))
 
     def arrow(self, step, params):
         """UP/DOWN: a short push is left to Zynthian's default browsing; a bold push moves one tab"""
@@ -733,7 +873,13 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
         rel = min(1.0, max(0.0, (x - tx0) / (tx1 - tx0)))
         # 127 steps: what a MIDI CC can carry, so no CC is sent twice for the same value
         rel = round(rel * 127) / 127
-        zctrl.set_value(zctrl.value_min + rel * (zctrl.value_max - zctrl.value_min), True)
+        vmin = zctrl.value_min
+        vmax = zctrl.value_max
+        if zctrl.symbol in self.LOG_SYMBOLS and vmin > 0 and vmax > 0:
+            v = vmin * (vmax / vmin) ** rel
+        else:
+            v = vmin + rel * (vmax - vmin)
+        zctrl.set_value(v, True)
         self.update_control(ctl)
 
     def on_press(self, event):
@@ -745,7 +891,7 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
                 self.cur_tab = tab
                 self.layout_key = None
             first = self.TABS[tab][1][0]
-            self.rebind(first)
+            self.rebind(self.TAB_REBIND.get(first, first))
         elif kind == "style":
             # Jump to the build-up Style control (on the Main tab)
             self.cur_tab = 0
@@ -757,9 +903,12 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
                 return
             now = time.monotonic()
             if self.last_tap[0] == "xf" and now - self.last_tap[1] < self.DOUBLE_TAP:
-                if zctrl.value_default is not None:
-                    zctrl.set_value(zctrl.value_default, True)
-                    self._update_bars()
+                # Double tap: toggle between 0 (off) and full (max)
+                if self.rel(zctrl) <= 0.0:
+                    zctrl.set_value(zctrl.value_max, True)
+                else:
+                    zctrl.set_value(zctrl.value_min, True)
+                self._update_bars()
                 self.last_tap = (None, 0.0)
                 return
             self.last_tap = ("xf", now)
@@ -768,7 +917,10 @@ class zynthian_widget_performix(zynthian_widget_base.zynthian_widget_base):
         elif kind == "ctl":
             ctl = ref
             zctrl = ctl["zctrl"]
-            self.rebind(zctrl.symbol)
+            # Filter amounts share one overview screen (Filter Wet/Dry); rebind
+            # to that filter's own freq (like selecting its tab) so the standard
+            # page shows that filter instead of the shared Wet/Dry overview.
+            self.rebind(self.TAB_REBIND.get(zctrl.symbol, zctrl.symbol))
             now = time.monotonic()
             if ctl["kind"] == "slider":
                 if self.last_tap[0] is ctl and now - self.last_tap[1] < self.DOUBLE_TAP:
